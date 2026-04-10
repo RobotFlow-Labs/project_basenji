@@ -1,0 +1,10 @@
+[compute]
+backend = "cpu"
+batch_size_cpu = 1
+
+[event]
+time_bins = 8
+max_events_train = 4096
+
+[training]
+epochs = 2

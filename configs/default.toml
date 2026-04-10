@@ -1,0 +1,49 @@
+[project]
+name = "anima_basenji"
+codename = "BASENJI"
+wave = 10
+theme = "WARDOG"
+
+[paper]
+title = "Event-based Tiny Object Detection: A Benchmark Dataset and Baseline"
+venue = "ICCV 2025"
+arxiv_id = "2506.23575"
+github = "https://github.com/ChenYichen9527/Ev-UAV"
+dataset_name = "EV-UAV"
+
+[compute]
+backend = "auto"  # mlx | cuda | auto
+batch_size_mlx = 4
+batch_size_cuda = 16
+batch_size_cpu = 1
+
+[yolo26]
+# MANDATORY: All YOLO-based detection uses YOLO26 (Ultralytics Jan 2026)
+model = "yolo26m.pt"
+finetuned = "yolo26m-uav.pt"
+imgsz = 640
+
+[event]
+window_ms = 8000
+resolution = [346, 260]
+time_bins = 32
+max_events_train = 700000
+voxel_size = [1, 1, 1]
+
+[model]
+input_channels = 4
+width = 12
+gds_branches = [1, 2, 3, 4]
+stc_k = 3
+stc_tau = 5
+stc_gamma = 2
+paper_runtime_ms = 35.9
+
+[training]
+epochs = 100
+lr = 0.001
+optimizer = "musgd"  # YOLO26 default
+
+[paths]
+dataset_volume = "/Volumes/AIFlowDev/RobotFlowLabs/datasets/"
+papers = "/Volumes/AIFlowDev/RobotFlowLabs/papers/"

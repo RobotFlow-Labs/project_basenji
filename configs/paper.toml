@@ -1,0 +1,14 @@
+[training]
+epochs = 50
+lr = 0.001
+optimizer = "adam"
+
+[event]
+window_ms = 8000
+voxel_size = [1, 1, 1]
+
+[model]
+width = 12
+stc_k = 3
+stc_tau = 5
+stc_gamma = 2
