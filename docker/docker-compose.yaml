@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  basenji-cuda:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.cuda
+    ports:
+      - "8000:8000"
+    environment:
+      - ANIMA_BACKEND=cuda
+      - BASENJI_CONFIG=configs/default.toml
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - /mnt/artifacts-datai/checkpoints/project_basenji:/app/checkpoints:ro
+    restart: unless-stopped
+
+  basenji-mlx:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mlx
+    ports:
+      - "8001:8000"
+    environment:
+      - ANIMA_BACKEND=mlx
+      - BASENJI_CONFIG=configs/default.toml
+    profiles:
+      - apple
+    restart: unless-stopped
+
+  basenji-cpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mlx
+    ports:
+      - "8002:8000"
+    environment:
+      - ANIMA_BACKEND=cpu
+      - BASENJI_CONFIG=configs/default.toml
+    profiles:
+      - cpu
+    restart: unless-stopped

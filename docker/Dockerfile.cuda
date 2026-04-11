@@ -1,0 +1,33 @@
+FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-venv python3-pip curl && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN python3.11 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY pyproject.toml /app/pyproject.toml
+COPY src/ /app/src/
+COPY configs/ /app/configs/
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir \
+    torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128 && \
+    pip install --no-cache-dir -e ".[dev]" && \
+    pip install --no-cache-dir fastapi uvicorn
+
+ENV ANIMA_BACKEND=cuda
+ENV BASENJI_CONFIG=configs/default.toml
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+CMD ["uvicorn", "anima_basenji.api:app", "--host", "0.0.0.0", "--port", "8000"]
