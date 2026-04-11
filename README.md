@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/hero.png" alt="BASENJI Hero" width="100%">
+</p>
+
 # ANIMA BASENJI — Wave 10 WARDOG
 
 > **Paper**: Event-based Tiny Object Detection: A Benchmark Dataset and Baseline
