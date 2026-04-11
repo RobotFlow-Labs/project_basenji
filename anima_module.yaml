@@ -1,0 +1,81 @@
+name: anima_basenji
+codename: BASENJI
+wave: 10
+theme: WARDOG
+version: 0.3.0
+
+paper:
+  title: "Event-based Tiny Object Detection: A Benchmark Dataset and Baseline"
+  venue: ICCV 2025
+  arxiv_id: "2506.23575"
+  github: "https://github.com/ChenYichen9527/Ev-UAV"
+
+description: >
+  Event-camera based tiny UAV detection module. Reproduces the EV-SpSegNet
+  architecture with STC loss for segmenting target-generated event trajectories.
+  Adapts event-derived priors for YOLO26 detection fusion in the Wave-10
+  drone defense stack.
+
+backends:
+  - cuda
+  - mlx
+  - cpu
+
+endpoints:
+  api:
+    port: 8000
+    health: /health
+    ready: /ready
+    predict: /predict
+  ros2:
+    topics:
+      publish:
+        - name: /basenji/targetness
+          type: std_msgs/Float32MultiArray
+        - name: /basenji/status
+          type: std_msgs/String
+      subscribe:
+        - name: /events/raw
+          type: sensor_msgs/PointCloud2
+
+docker:
+  cuda: docker/Dockerfile.cuda
+  mlx: docker/Dockerfile.mlx
+  compose: docker/docker-compose.yaml
+
+artifacts:
+  checkpoints: /mnt/artifacts-datai/checkpoints/project_basenji
+  logs: /mnt/artifacts-datai/logs/project_basenji
+  tensorboard: /mnt/artifacts-datai/tensorboard/project_basenji
+  exports: /mnt/artifacts-datai/exports/project_basenji
+
+datasets:
+  required:
+    - name: EV-UAV
+      status: MISSING
+      path: /mnt/forge-data/datasets/ev-uav
+    - name: VisDrone
+      status: FOUND
+      path: /mnt/forge-data/datasets/wave10_staging/visdrone
+  optional:
+    - name: UAVDT
+      status: MISSING
+    - name: DroneVehicle
+      status: UNCHECKED
+    - name: SeaDronesSee
+      status: UNCHECKED
+
+huggingface:
+  repo: ilessio-aiflowlab/project_basenji
+  checkpoint_repo: RobotFlowLabs/project_basenji-checkpoint
+
+dependencies:
+  - torch>=2.0
+  - torchvision
+  - numpy
+  - pydantic>=2.0
+  - fastapi
+  - uvicorn
+  - safetensors
+
+status: BUILD_COMPLETE_AWAITING_TRAINING

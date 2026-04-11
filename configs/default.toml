@@ -45,5 +45,5 @@ lr = 0.001
 optimizer = "musgd"  # YOLO26 default
 
 [paths]
-dataset_volume = "/Volumes/AIFlowDev/RobotFlowLabs/datasets/"
-papers = "/Volumes/AIFlowDev/RobotFlowLabs/papers/"
+dataset_volume = "/mnt/forge-data/datasets/"
+papers = "/mnt/forge-data/modules/10_wave10_wardogs/project_basenji/papers/"

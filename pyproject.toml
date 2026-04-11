@@ -4,23 +4,35 @@ build-backend = "hatchling.build"
 
 [project]
 name = "anima-basenji"
-version = "0.2.0"
+version = "0.3.0"
 description = "ANIMA BASENJI — Event-based Tiny Object Detection: A Benchmark Dataset and Baseline"
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.0",
     "torchvision",
-    "ultralytics>=8.3",
     "numpy",
     "opencv-python-headless",
     "pydantic>=2.0",
     "pydantic-settings",
+    "safetensors",
     "tomli; python_version < '3.11'",
 ]
 
 [project.scripts]
 anima-basenji = "anima_basenji.__main__:main"
+basenji-node = "anima_basenji.ros2_node:main"
 
 [project.optional-dependencies]
 mlx = ["mlx>=0.10", "mlx-nn"]
-dev = ["pytest", "ruff", "pre-commit"]
+serve = ["fastapi", "uvicorn"]
+dev = ["pytest", "ruff", "pre-commit", "httpx"]
+
+[tool.uv]
+extra-index-url = ["https://download.pytorch.org/whl/cu128"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "B", "UP", "N", "C4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
