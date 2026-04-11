@@ -10,7 +10,6 @@ Falls back gracefully if ROS2 is not installed.
 from __future__ import annotations
 
 import json
-import os
 from typing import Any
 
 try:

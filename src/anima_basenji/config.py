@@ -12,7 +12,7 @@ except ModuleNotFoundError:  # pragma: no cover
 from pydantic import BaseModel, Field
 
 
-BackendName = Literal["auto", "mlx", "cuda", "cpu"]
+from .device import BackendName  # canonical definition in device.py
 
 
 class ProjectConfig(BaseModel):
@@ -88,8 +88,26 @@ class BasenjiConfig(BaseModel):
         return self.compute.backend
 
 
+def _deep_merge(base: dict, overlay: dict) -> dict:
+    """Merge overlay into base, recursing into nested dicts."""
+    merged = base.copy()
+    for key, value in overlay.items():
+        if key in merged and isinstance(merged[key], dict) and isinstance(value, dict):
+            merged[key] = _deep_merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
 def load_config(path: str | Path | None = None) -> BasenjiConfig:
     config_path = Path(path or "configs/default.toml")
-    raw = tomllib.loads(config_path.read_text())
+    # Always load default.toml as base, then overlay the requested config
+    default_path = config_path.parent / "default.toml"
+    if default_path.exists() and config_path.name != "default.toml":
+        base = tomllib.loads(default_path.read_text())
+        overlay = tomllib.loads(config_path.read_text())
+        raw = _deep_merge(base, overlay)
+    else:
+        raw = tomllib.loads(config_path.read_text())
     raw["source_path"] = config_path
     return BasenjiConfig.model_validate(raw)

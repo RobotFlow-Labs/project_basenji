@@ -1,9 +1,5 @@
 """Tests for BASENJI FastAPI service."""
 
-import os
-
-os.environ["ANIMA_BACKEND"] = "cpu"
-
 from fastapi.testclient import TestClient
 
 from anima_basenji.api import app

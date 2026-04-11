@@ -124,7 +124,7 @@ def main() -> None:
     start_epoch = 0
     best_val_loss = float("inf")
     if args.resume and Path(args.resume).exists():
-        ckpt = torch.load(args.resume, map_location=device, weights_only=False)
+        ckpt = torch.load(args.resume, map_location=device, weights_only=True)
         model.load_state_dict(ckpt["model_state_dict"])
         optimizer.load_state_dict(ckpt["optimizer_state_dict"])
         start_epoch = ckpt.get("epoch", 0) + 1

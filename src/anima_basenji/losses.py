@@ -85,7 +85,9 @@ class STCLoss:
             count = 0
             for dt in range(1, min(self.k + 1, T)):
                 diff = (probs[:, :, dt:] - probs[:, :, :-dt]).abs()
-                weight = torch.exp(torch.tensor(-dt / self.tau, dtype=logits.dtype))
+                weight = torch.exp(torch.tensor(
+                    -dt / self.tau, dtype=logits.dtype, device=logits.device
+                ))
                 stc_loss = stc_loss + weight * diff.mean()
                 count += 1
             if count > 0:

@@ -37,7 +37,7 @@ services:
   basenji-cpu:
     build:
       context: ..
-      dockerfile: docker/Dockerfile.mlx
+      dockerfile: docker/Dockerfile.cpu
     ports:
       - "8002:8000"
     environment:

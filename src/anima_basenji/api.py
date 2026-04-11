@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
@@ -52,7 +53,20 @@ class PredictResponse(BaseModel):
     logits_shape: list[int]
     logits_min: float
     logits_max: float
-    paper_runtime_ms: float
+
+
+def _validate_sample_path(sample_path: str) -> Path:
+    """Validate and confine sample_path to prevent path traversal."""
+    cfg = load_config(_config_path)
+    allowed_root = Path(cfg.paths.dataset_volume).resolve()
+    requested = Path(sample_path).resolve()
+    if ".." in Path(sample_path).parts:
+        raise ValueError("Path traversal not allowed")
+    if not str(requested).startswith(str(allowed_root)):
+        raise ValueError(f"Sample path must be under {allowed_root}")
+    if not requested.suffix == ".npz":
+        raise ValueError("Only .npz files are accepted")
+    return requested
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -88,8 +102,11 @@ def predict(req: PredictRequest) -> dict[str, Any]:
         from .data import load_ev_uav_npz
 
         try:
-            stream = load_ev_uav_npz(req.sample_path)
+            validated_path = _validate_sample_path(req.sample_path)
+            stream = load_ev_uav_npz(validated_path)
             source_mode = "sample"
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e)) from e
         except Exception as e:
             raise HTTPException(status_code=400, detail=f"Failed to load sample: {e}") from e
 

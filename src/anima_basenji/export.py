@@ -30,8 +30,8 @@ PROJECT = "project_basenji"
 ARTIFACTS = "/mnt/artifacts-datai"
 
 
-def export_safetensors(state_dict: dict, output_path: Path) -> Path:
-    """Export model weights as safetensors format."""
+def export_safetensors(state_dict: dict, output_path: Path) -> Path | None:
+    """Export model weights as safetensors format. Returns None if unavailable."""
     try:
         from safetensors.torch import save_file
 
@@ -40,7 +40,7 @@ def export_safetensors(state_dict: dict, output_path: Path) -> Path:
         return output_path
     except ImportError:
         print("[EXPORT] safetensors not installed, skipping")
-        return output_path
+        return None
 
 
 def export_onnx(
@@ -68,8 +68,8 @@ def export_onnx(
     return output_path
 
 
-def export_tensorrt(onnx_path: Path, output_path: Path, fp16: bool = True) -> Path:
-    """Export ONNX to TensorRT engine (requires tensorrt installed)."""
+def export_tensorrt(onnx_path: Path, output_path: Path, fp16: bool = True) -> Path | None:
+    """Export ONNX to TensorRT engine. Returns None if unavailable or failed."""
     try:
         import tensorrt as trt
 
@@ -82,7 +82,7 @@ def export_tensorrt(onnx_path: Path, output_path: Path, fp16: bool = True) -> Pa
             if not parser.parse(f.read()):
                 for i in range(parser.num_errors):
                     print(f"[TRT ERROR] {parser.get_error(i)}")
-                return output_path
+                return None
 
         config = builder.create_builder_config()
         config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 1 << 30)
@@ -93,12 +93,13 @@ def export_tensorrt(onnx_path: Path, output_path: Path, fp16: bool = True) -> Pa
         if engine:
             output_path.write_bytes(engine)
             print(f"[EXPORT] TensorRT {'FP16' if fp16 else 'FP32'}: {output_path}")
+            return output_path
         else:
             print("[EXPORT] TensorRT build failed")
-        return output_path
+            return None
     except ImportError:
         print("[EXPORT] TensorRT not installed, skipping TRT export")
-        return output_path
+        return None
 
 
 def build_model_card(
@@ -166,7 +167,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     # Load checkpoint
-    ckpt = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    ckpt = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     model = _build_torch_dense_model(spec)
     model.load_state_dict(ckpt["model_state_dict"])
     model.eval()
@@ -181,8 +182,8 @@ def main() -> None:
 
     # 2. safetensors
     st_path = out / f"{PROJECT}_best.safetensors"
-    export_safetensors(model.state_dict(), st_path)
-    exports.append(f"safetensors: {st_path.name}")
+    if export_safetensors(model.state_dict(), st_path):
+        exports.append(f"safetensors: {st_path.name}")
 
     # 3. ONNX
     onnx_path = out / f"{PROJECT}.onnx"
@@ -192,12 +193,12 @@ def main() -> None:
     # 4. TensorRT
     if not args.skip_trt:
         trt_fp16 = out / f"{PROJECT}_fp16.engine"
-        export_tensorrt(onnx_path, trt_fp16, fp16=True)
-        exports.append(f"TensorRT FP16: {trt_fp16.name}")
+        if export_tensorrt(onnx_path, trt_fp16, fp16=True):
+            exports.append(f"TensorRT FP16: {trt_fp16.name}")
 
         trt_fp32 = out / f"{PROJECT}_fp32.engine"
-        export_tensorrt(onnx_path, trt_fp32, fp16=False)
-        exports.append(f"TensorRT FP32: {trt_fp32.name}")
+        if export_tensorrt(onnx_path, trt_fp32, fp16=False):
+            exports.append(f"TensorRT FP32: {trt_fp32.name}")
 
     # 5. Model card
     card = build_model_card(spec, exports)
